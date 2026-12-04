@@ -1,0 +1,23 @@
+[
+  {
+    "incident_id": "INC-201",
+    "service": "auth-service",
+    "pattern": "ConnectionError Redis timeout while validating session token on port 6379",
+    "severity": "HIGH",
+    "remediation": "Check Redis cluster health, verify security group port 6379, and restart auth-worker pool."
+  },
+  {
+    "incident_id": "INC-202",
+    "service": "payment-gateway",
+    "pattern": "HTTP 429 Too Many Requests from Stripe webhook processor rate limit exceeded",
+    "severity": "MEDIUM",
+    "remediation": "Enable exponential backoff queue and throttle outgoing payment webhook workers."
+  },
+  {
+    "incident_id": "INC-203",
+    "service": "postgres-primary",
+    "pattern": "OperationalError remaining connection slots are reserved for superuser roles",
+    "severity": "CRITICAL",
+    "remediation": "Flush idle PgBouncer connections and scale read-replica connection pool limits."
+  }
+]

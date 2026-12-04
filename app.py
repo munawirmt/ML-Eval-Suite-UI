@@ -1,25 +1,13 @@
-import importlib.util
 import json
 from pathlib import Path
 import streamlit as st
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+from engines.auditor import audit_response
+from engines.monitor import monitor_batch
+from engines.log_triage import triage_log
+from engines.matcher import match_resume_to_jd
 
-
-def _load_func(rel_path: str, module_name: str, func_name: str):
-    file_path = BASE_DIR / rel_path
-    spec = importlib.util.spec_from_file_location(module_name, str(file_path))
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Could not load module from {file_path}")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return getattr(module, func_name)
-
-
-audit_response = _load_func("llm-hallucination-auditor/src/auditor.py", "auditor_mod", "audit_response")
-monitor_batch = _load_func("ml-drift-monitor/src/monitor.py", "monitor_mod", "monitor_batch")
-triage_log = _load_func("aiops-log-triage/src/log_triage.py", "log_triage_mod", "triage_log")
-match_resume_to_jd = _load_func("resume-jd-matcher/src/matcher.py", "matcher_mod", "match_resume_to_jd")
+BASE_DIR = Path(__file__).resolve().parent
 
 st.set_page_config(
     page_title="AI/ML Evaluation & Guardrail Suite",
@@ -27,20 +15,9 @@ st.set_page_config(
     layout="wide",
 )
 
-# Clean, lightweight custom light-theme styling (soft warm slate & emerald accents)
 st.markdown(
     """
     <style>
-    .stApp {
-        background-color: #f8fafc;
-        color: #1e293b;
-    }
-    div[data-testid="stMetric"] {
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0;
-        padding: 12px 16px;
-        border-radius: 10px;
-    }
     .stButton > button {
         background-color: #0f766e;
         color: #ffffff;
@@ -105,7 +82,7 @@ with tab1:
 # ---------------------------------------------------------
 with tab2:
     st.subheader("Model Drift & Data Quality Monitor")
-    ref_path = BASE_DIR / "ml-drift-monitor" / "data" / "reference.json"
+    ref_path = BASE_DIR / "data" / "reference.json"
     default_ref = (
         ref_path.read_text(encoding="utf-8")
         if ref_path.exists()
@@ -147,7 +124,7 @@ with tab2:
 # ---------------------------------------------------------
 with tab3:
     st.subheader("AIOps Log & Error Anomaly Triage")
-    rb_path = BASE_DIR / "aiops-log-triage" / "data" / "runbooks.json"
+    rb_path = BASE_DIR / "data" / "runbooks.json"
     runbooks = json.loads(rb_path.read_text(encoding="utf-8")) if rb_path.exists() else []
 
     log_line = st.text_input(
